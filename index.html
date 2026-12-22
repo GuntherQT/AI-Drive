@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d1b">
+<title>AI Drive</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d1b;color:white;
+ font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+ min-height:100vh;padding:24px 18px;
+}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:800}
+.status{color:#62d9ff;font-size:12px}
+main{max-width:520px;margin:55px auto 0;text-align:center}
+h1{font-size:34px;margin-bottom:8px}
+.sub{color:#8998b4;margin-bottom:40px}
+.wave{font-size:32px;color:#7187ff;letter-spacing:5px;margin:35px 0}
+.mic{
+ width:155px;height:155px;border-radius:50%;
+ border:3px solid #627bff;
+ background:radial-gradient(circle,#293b80,#111b3d);
+ color:white;font-size:48px;
+ box-shadow:0 0 45px #405fff66;
+ cursor:pointer;
+}
+.mic:active{transform:scale(.96)}
+.hint{color:#9aa9c5;font-size:14px;margin:22px}
+#answer{
+ background:#111a30;border:1px solid #293858;
+ border-radius:18px;padding:20px;
+ min-height:90px;text-align:left;
+ line-height:1.5;margin-top:30px;
+}
+.suggestions{display:grid;gap:10px;margin-top:25px}
+.suggestions button{
+ background:#172440;color:white;border:1px solid #34466c;
+ padding:15px;border-radius:13px;font-size:15px;
+ text-align:left;
+}
+footer{color:#66758f;font-size:12px;margin-top:35px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">∞ AI DRIVE</div>
+ <div class="status" id="status">● READY</div>
+</header>
+<main>
+ <h1>Your AI Passenger</h1>
+ <div class="sub">Ask me anything. I'm listening.</div>
+ <div class="wave">━━━━ ◉ ━━━━</div>
+ <button class="mic" id="mic">🎙</button>
+ <div class="hint" id="hint">Tap the microphone to speak</div>
+ <div id="answer">Hello! I'm AI Drive. What would you like to talk about?</div>
+ <div class="suggestions">
+  <button onclick="ask('Tell me the latest NHL news')">🏒 Latest NHL news</button>
+  <button onclick="ask('Tell me about tonight’s NBA games')">🏀 NBA updates</button>
+  <button onclick="ask('Tell me today’s biggest news')">📰 Today's headlines</button>
+  <button onclick="ask('Tell me something interesting')">🧠 Surprise me</button>
+ </div>
+ <footer>AI DRIVE • PERSONAL PROJECT • VERSION 0.1</footer>
+</main>
+<script>
+const statusEl=document.getElementById('status');
+const answer=document.getElementById('answer');
+const hint=document.getElementById('hint');
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recognition;
+
+function speak(text){
+ if(!('speechSynthesis' in window))return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.rate=1;
+ speechSynthesis.speak(u);
+}
+function ask(q){
+ answer.textContent="You asked: "+q+
+ "\n\nI'm currently running in demo mode. We'll connect the real AI brain and live sports research next.";
+ statusEl.textContent="● DEMO";
+ speak("You asked: "+q+". I'm currently in demo mode. We'll connect my AI brain next.");
+}
+if(SpeechRecognition){
+ recognition=new SpeechRecognition();
+ recognition.lang='en-US';
+ recognition.interimResults=false;
+ recognition.onstart=()=>{
+ statusEl.textContent="● LISTENING";
+ hint.textContent="I'm listening...";
+ };
+ recognition.onresult=e=>{
+ const q=e.results[0][0].transcript;
+ hint.textContent="You said: "+q;
+ ask(q);
+ };
+ recognition.onerror=e=>{
+ statusEl.textContent="● READY";
+ hint.textContent="Microphone error: "+e.error;
+ };
+ recognition.onend=()=>{
+ if(statusEl.textContent==="● LISTENING")statusEl.textContent="● READY";
+ };
+}else{
+ hint.textContent="Voice recognition isn't supported in this browser.";
+}
+document.getElementById('mic').onclick=()=>{
+ if(!recognition){
+ hint.textContent="Try opening AI Drive in a supported browser.";
+ return;
+ }
+ try{recognition.start()}catch(e){
+ hint.textContent="Please try the microphone again.";
+ }
+};
+</script>
+</body>
+</html>
